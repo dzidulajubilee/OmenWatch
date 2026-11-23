@@ -1208,6 +1208,16 @@
 <div class="modal-overlay" id="iocFeedOverlay">
   <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="iocFeedTitle">
     <h3 id="iocFeedTitle">Add IOC feed</h3>
+    <div class="field" id="iocFeedPresetField">
+      <label for="iocFeedPreset">Start from</label>
+      <select id="iocFeedPreset">
+        <option value="">Blank form</option>
+        <optgroup label="Built-in readers" id="iocFeedPresetReaders"></optgroup>
+        <optgroup label="Lists" id="iocFeedPresetLists"></optgroup>
+        <optgroup label="Use with care" id="iocFeedPresetCareful"></optgroup>
+      </select>
+      <div class="hint">Fills in the form for a known public feed. Test it, then add it.</div>
+    </div>
     <div class="field">
       <label for="iocFeedName">Name</label>
       <input type="text" id="iocFeedName" maxlength="80" placeholder="e.g. Feodo Tracker C2 IPs">
@@ -1312,6 +1322,7 @@
 <datalist id="iocThreatTypes">
   <option value="c2"><option value="botnet"><option value="phishing"><option value="malware_download">
   <option value="payload"><option value="scanner"><option value="brute_force"><option value="spam"><option value="exploit">
+  <option value="abuse"><option value="compromised"><option value="malicious"><option value="tor_exit">
 </datalist>
 
 <script src="/static/components/icon.js?v={{CACHEBUST}}"></script>
