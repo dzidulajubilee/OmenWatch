@@ -201,8 +201,9 @@ All need `X-Settings-Token`.
 | Endpoint | Purpose |
 |---|---|
 | `GET /api/watchlist` | Entries with how many items each marks |
-| `POST /api/watchlist` | `{name, aliases}` (aliases comma-separated); re-checks all items; `{id, items_marked}` |
+| `POST /api/watchlist` | `{name, aliases, versions, updated_on}` (aliases and versions comma-separated, up to 10 versions; `updated_on` is YYYY-MM-DD, not in the future); re-checks all items; `{id, items_marked}` |
 | `PATCH /api/watchlist/{id}`, `DELETE /api/watchlist/{id}` | Change or remove; re-checks all items |
+| `GET /api/watchlist/context?item=ID` | `[{name, versions, updated_on}]` for the entries that one item is marked with |
 | `GET /api/kev/status` | `{enabled, url, default_url, count, updated_at, checked_at, error}` |
 | `PATCH /api/kev/settings` | `{enabled, url}`; an empty url means CISA's official feed |
 | `POST /api/kev/refresh` | Download now; returns the status |

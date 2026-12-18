@@ -393,7 +393,7 @@ How it fits together, and why things are the way they are:
 
 ## Changelog
 
-**2.0.1** — Far fewer High items. Too many articles were rated High, often
+**2.0.2** — Far fewer High items. Too many articles were rated High, often
 because of one word somewhere on the page.
 - **I rate the article, not the page.** Only the title, the summary and the
   opening of the article count. Menus, sidebars and "related stories" are
@@ -411,6 +411,11 @@ because of one word somewhere on the page.
   C2IntelFeeds, ThreatView's Cobalt Strike C2 list, OpenPhish, Emerging
   Threats and IPsum. Picking one fills in the form; test it, then add it.
   Noisy lists (scanners, brute force, Tor exits) sit under "Use with care".
+- **Versions on Our stack.** Each entry can hold the versions you run and
+  when you last updated. They show on the items it marks, to help you
+  decide; they never change a priority.
+- **The Exploited badge counts CVEs,** not articles, so five stories about
+  one exploited flaw count once.
 - **`omenwatch-admin rescore`** shows how many articles would change
   priority, with examples, before anything is saved. Add `--apply` to save
   it, and `--fetch` to re-read the article pages first.

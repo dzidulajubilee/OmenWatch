@@ -484,6 +484,11 @@ from your feeds. Good entries: firewalls, switches and routers, hypervisors,
 storage, VPN and remote access, identity, UPS and cooling management, and
 the software on top.
 
+Each entry can also hold the **Version we run** (several, separated by
+commas) and the date it was **Last updated**. Both are optional. They're
+shown in the detail panel of the items the entry marks, to help you judge
+whether an advisory applies; they never change an item's priority.
+
 **Exploited vulnerabilities**: CISA's Known Exploited Vulnerabilities
 catalog. The switch turns it on or off; the status line shows how many
 vulnerabilities are in it and when it was last updated (or why the last
