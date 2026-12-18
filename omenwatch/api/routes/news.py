@@ -10,7 +10,7 @@ from fastapi import HTTPException
 from omenwatch.api.dependencies import router
 from omenwatch.api.routes.sources import SOURCE_STATE_ORDER, source_health
 from omenwatch.database.sqlite import get_db
-from omenwatch.news.priority import explain_priority
+from omenwatch.news.priority import explain_priority, exploited_counts
 
 # Page sizes. SQLite reads a negative LIMIT as "no limit", so an unchecked
 # ?limit=-1 would load every stored item into memory at once. The IOC
@@ -34,7 +34,8 @@ def _row_to_item(row: dict) -> dict:
     row["watch_hits"] = [w for w in (row.get("watch_hits") or "").split(",") if w]
     row["kev_cves"] = [k for k in (row.get("kev_cves") or "").split(",") if k]
     row["priority_reasons"] = explain_priority(
-        row.get("content_severity") or "", row.get("content_keyword") or "", row["watch_hits"], row["kev_cves"]
+        row.get("content_severity") or "", row.get("content_keyword") or "", row["watch_hits"], row["kev_cves"],
+        exploited_counts(row.get("title") or "", row.get("cves") or [], row["kev_cves"]), len(row.get("cves") or []),
     )
     row["bookmarked"] = bool(row.get("bookmarked"))
     return row
@@ -593,6 +594,9 @@ async def get_overview(hours: int = 24, since: float | None = None):
             f"SELECT COUNT(*) FROM items WHERE watch_hits != '' AND kev_cves != '' AND {_EFFECTIVE_TS} > ?", (window_start,)
         )
         exploited = await scalar(f"SELECT COUNT(*) FROM items WHERE kev_cves != '' AND {_EFFECTIVE_TS} > ?", (window_start,))
+        # The menu badge counts distinct exploited CVEs, not the articles about them.
+        cur = await db.execute(f"SELECT kev_cves FROM items WHERE kev_cves != '' AND {_EFFECTIVE_TS} > ?", (window_start,))
+        exploited_cves = len({c.strip().upper() for (v,) in await cur.fetchall() for c in (v or "").split(",") if c.strip()})
         watchlist_size = await scalar("SELECT COUNT(*) FROM watchlist")
         kev_size = await scalar("SELECT COUNT(*) FROM kev")
         kev_off = await scalar("SELECT COUNT(*) FROM settings WHERE key = 'kev_enabled' AND value = '0'")
@@ -670,7 +674,7 @@ async def get_overview(hours: int = 24, since: float | None = None):
         "new_since": new_since,
         # Counts only: the watchlist itself is Settings-only.
         "affects_us": {"items": affects_us, "exploited": affects_us_exploited, "watchlist": watchlist_size},
-        "exploited": {"items": exploited, "catalog": kev_size, "enabled": not kev_off},
+        "exploited": {"items": exploited, "cves": exploited_cves, "catalog": kev_size, "enabled": not kev_off},
         "published_today": published_today,
         "published_week": published_week,
         "indicators_week": indicators_week,

@@ -201,8 +201,9 @@ All need `X-Settings-Token`.
 | Endpoint | Purpose |
 |---|---|
 | `GET /api/watchlist` | Entries with how many items each marks |
-| `POST /api/watchlist` | `{name, aliases}` (aliases comma-separated); re-checks all items; `{id, items_marked}` |
+| `POST /api/watchlist` | `{name, aliases, versions, updated_on}` (aliases and versions comma-separated, up to 10 versions; `updated_on` is YYYY-MM-DD, not in the future); re-checks all items; `{id, items_marked}` |
 | `PATCH /api/watchlist/{id}`, `DELETE /api/watchlist/{id}` | Change or remove; re-checks all items |
+| `GET /api/watchlist/context?item=ID` | `[{name, versions, updated_on}]` for the entries that one item is marked with |
 | `GET /api/kev/status` | `{enabled, url, default_url, count, updated_at, checked_at, error}` |
 | `PATCH /api/kev/settings` | `{enabled, url}`; an empty url means CISA's official feed |
 | `POST /api/kev/refresh` | Download now; returns the status |
@@ -276,7 +277,7 @@ certificates), or several types separated by commas.
 | `POST /api/ioc/indicators` | Add by hand: `{text, format ("text" or "csv"), value_column, type ("" detects), confidence, threat_type, malware, campaign, lifetime_days (0 each type's default, -1 never), reference, note, promoted}` → `{added, updated, rejected, rejected_samples, allowlisted, false_positive}`. `promoted: true` files them under the source *Promoted from the news* |
 | `PATCH /api/ioc/indicators/{id}` | `{status ("active" or "false_positive"), confidence (null goes back to the sources' number), threat_type, malware, campaign, tags, note}` |
 | `DELETE /api/ioc/indicators/{id}` | Remove it and its sightings. A feed that still lists it adds it again; mark it a false positive to keep it out |
-| `GET /api/ioc/feeds` | `{feeds, manual, promoted, readers}`: every feed with its health (`last_status`, `last_success`, `last_count`, `last_new`, `last_dropped`, `last_rejected`), `indicators` (active ones it reports) and `has_key`. The key itself is never returned |
+| `GET /api/ioc/feeds` | `{feeds, manual, promoted, readers, presets}` (`presets`: known plain text and CSV lists the form can start from, each with the fields it fills in): every feed with its health (`last_status`, `last_success`, `last_count`, `last_new`, `last_dropped`, `last_rejected`), `indicators` (active ones it reports) and `has_key`. The key itself is never returned |
 | `POST /api/ioc/feeds/test` | The fields below, without saving: `{ok, lines, valid, skipped, rejected, rejected_samples, by_type, sample, columns, preview_rows, value_column, duration_ms}` or `{ok: false, error}` |
 | `POST /api/ioc/feeds` | `{name, url, format, value_column, date_column, malware_column, default_type, confidence, threat_type, lifetime_days, interval_seconds (at least 900), enabled, snapshot, max_mb (1-500), key_header, key_value}`. `format` is `text`, `csv` or a built-in reader: `threatfox`, `urlhaus`, `malwarebazaar`, `feodo`, `sslbl`, `abuseipdb` (each one's defaults are in `readers` above; `abuseipdb` at least every 18,000 s) |
 | `PATCH /api/ioc/feeds/{id}` | Change fields; an empty `key_value` keeps the stored key, `clear_key: true` removes it |
